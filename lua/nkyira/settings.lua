@@ -3,7 +3,7 @@ vim.opt.relativenumber = true
 vim.opt.tabstop = 4
 vim.opt.shiftwidth = 4
 vim.opt.expandtab = true
-vim.opt.mouse = a
+vim.opt.mouse = "a"
 vim.opt.scrolloff = 22
 vim.cmd("tnoremap <Esc> <C-\\><C-n>")
 vim.cmd("highlight Normal guibg=#000000")
