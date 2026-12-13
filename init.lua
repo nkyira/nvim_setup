@@ -106,7 +106,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
     map("n", "K", vim.lsp.buf.hover, "Hover")
     map("n", "<leader>rn", vim.lsp.buf.rename, "Rename symbol")
     map("n", "<leader>ca", vim.lsp.buf.code_action, "Code action")
-    map("n", "<leader>f", function()
+    map("n", "<leader>lf", function()
       vim.lsp.buf.format({ async = true })
     end, "Format buffer")
     map("n", "<leader>d", vim.diagnostic.open_float, "Line diagnostics")

@@ -1,0 +1,36 @@
+#!/bin/sh
+
+name=${0##*/}
+case "$name" in
+  sp) action=split ;;
+  vs) action=vsplit ;;
+  *) action=edit ;;
+esac
+
+if [ "$#" -eq 0 ]; then
+  echo "usage: $name <file>..." >&2
+  exit 1
+fi
+
+if [ -z "$NVIM" ]; then
+  echo "$name: NVIM is not set (run this inside the Neovim floating terminal)" >&2
+  exit 1
+fi
+
+encoded=$(
+  for file in "$@"; do
+    case "$file" in
+      /*) path="$file" ;;
+      *) path="$PWD/$file" ;;
+    esac
+    printf '%s\n' "$path"
+  done | base64 | tr -d '\n'
+)
+
+if ! response=$(nvim -u NONE --headless --server "$NVIM" --remote-expr \
+  "luaeval(\"require('nkyira.terminal').open_base64(_A[1], _A[2])\", ['$encoded', '$action'])" 2>&1); then
+  printf '%s\n' "$response" >&2
+  exit 1
+fi
+
+exit 0
