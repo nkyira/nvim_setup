@@ -61,7 +61,7 @@ map("n", "<leader>7", comments.toggle_normal, { noremap = true, silent = true, d
 local cheatsheet = require("nkyira.cheatsheet")
 map("n", "<leader>k", cheatsheet.toggle, { noremap = true, silent = true, desc = "Keymap cheatsheet" })
 
-map("n", "<leader>e", ":NvimTreeToggle<cr>", { noremap = true, silent = true, desc = "Toggle file tree" })
+require("nkyira.git")
 
 map("n", "<leader>uh", ":noh<CR>", { noremap = true, silent = true, desc = "Clear search highlights" })
 map("n", "<leader>uw", function()

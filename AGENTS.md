@@ -11,7 +11,7 @@ is the map for future agents working on it.
 - Local leader: `\`
 - Config modules live under `lua/nkyira/`
 - Shell helpers live under `bin/`
-- LSP servers enabled: `clangd`, `rust_analyzer`, `ts_ls`, `lua_ls`
+- LSP servers enabled: `clangd`, `rust_analyzer`, `ts_ls`, `lua_ls`, `pyright`
 - Colorscheme: `tokyonight-night`
 
 ## Load order
@@ -35,11 +35,13 @@ the colorscheme.
 | Path | Purpose |
 | --- | --- |
 | `init.lua` | Bootstrap, plugins, LSP, diagnostics, cmp, module loading |
+| `DEPENDENCIES.md` | External tools and per-plugin dependencies |
 | `lua/nkyira/settings.lua` | Options, terminal `<Esc>` mapping, black highlight backgrounds |
 | `lua/nkyira/keymaps.lua` | All normal/visual mappings; requires the feature modules |
 | `lua/nkyira/comments.lua` | Filetype-aware comment/uncomment engine (`<leader>7`) |
 | `lua/nkyira/terminal.lua` | Floating terminal (`<leader>t`) and RPC file opener |
 | `lua/nkyira/cheatsheet.lua` | Floating keymap cheatsheet (`<leader>k`) |
+| `lua/nkyira/git.lua` | Git maps: gitsigns hunks/blame, diffview, Telescope pickers (`<leader>g*`) |
 | `bin/e` | Shell helper: open file in main window; also dispatches `sp`/`vs` |
 | `bin/sp` | Symlink to `bin/e`; horizontal split action |
 | `bin/vs` | Symlink to `bin/e`; vertical split action |
@@ -74,7 +76,6 @@ the colorscheme.
 | `<leader>fw` | n | Telescope grep word under cursor |
 | `<leader>fs` | n | Telescope LSP document symbols |
 | `<leader>fk` | n | Telescope keymaps |
-| `<leader>e` | n | toggle NvimTree |
 | `<leader>h` | n | line diagnostics float |
 | `<leader>mp` | n | toggle Markdown preview |
 | `gd` | n | LSP definition |
@@ -99,6 +100,25 @@ the colorscheme.
 | `<leader>uw` | n | toggle wrap |
 | `<leader>us` | n | toggle spell |
 | `<leader>un` | n | toggle line numbers |
+
+### Git
+
+| Key | Mode | Action |
+| --- | --- | --- |
+| `[c` / `]c` | n | previous/next git hunk |
+| `<leader>gs` | n | stage hunk |
+| `<leader>gr` | n | reset hunk |
+| `<leader>gp` | n | preview hunk |
+| `<leader>gb` | n | toggle line blame |
+| `<leader>gd` | n | diff this buffer |
+| `<leader>gv` | n | open diffview |
+| `<leader>gV` | n | close diffview |
+| `<leader>gh` | n | file history (diffview) |
+| `<leader>gH` | n | repo history (diffview) |
+| `<leader>gf` | n | Telescope git files |
+| `<leader>gc` | n | Telescope git commits |
+| `<leader>gB` | n | Telescope git branches |
+| `<leader>gt` | n | Telescope git status |
 
 ### Important prefix note
 
@@ -199,9 +219,10 @@ When adding new mappings, include a `desc` so the cheatsheet stays readable.
 Configured in `init.lua`:
 
 - `nvim-treesitter/nvim-treesitter` (installed; no custom setup here)
-- `nvim-tree/nvim-tree.lua`
 - `neovim/nvim-lspconfig` (native LSP API is used for setup)
 - `nvim-telescope/telescope.nvim`
+- `lewis6991/gitsigns.nvim`
+- `sindrets/diffview.nvim` (depends on `nvim-lua/plenary.nvim`)
 - `iamcco/markdown-preview.nvim`
 - `hrsh7th/nvim-cmp` + `cmp-nvim-lsp`, `cmp-buffer`, `cmp-path`
 - `folke/tokyonight.nvim`

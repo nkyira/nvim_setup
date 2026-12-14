@@ -1,4 +1,6 @@
--- Bootstrap lazy.nvim
+-- ===========================================================================
+-- 1. Bootstrap lazy.nvim (clone it into the data dir on first run)
+-- ===========================================================================
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not (vim.uv or vim.loop).fs_stat(lazypath) then
   local lazyrepo = "https://github.com/folke/lazy.nvim.git"
@@ -15,24 +17,31 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
--- Make sure to setup `mapleader` and `maplocalleader` before
--- loading lazy.nvim so that mappings are correct.
--- This is also a good place to setup other settings (vim.opt)
+-- ===========================================================================
+-- 2. Leader keys and global options (set before lazy loads mappings)
+-- ===========================================================================
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 vim.opt.clipboard = "unnamedplus"
 
--- Setup lazy.nvim
+-- ===========================================================================
+-- 3. Plugins managed by lazy.nvim
+-- ===========================================================================
 require("lazy").setup({
   { "nvim-treesitter/nvim-treesitter" },
-  {
-  "nvim-tree/nvim-tree.lua",
-  config = function()
-    require("nvim-tree").setup({})
-  end
-  },
   { "neovim/nvim-lspconfig" },
   { "nvim-telescope/telescope.nvim" },
+  {
+    "lewis6991/gitsigns.nvim",
+    config = function()
+      require("gitsigns").setup({})
+    end,
+  },
+  {
+    "sindrets/diffview.nvim",
+    dependencies = { "nvim-lua/plenary.nvim" },
+    cmd = { "DiffviewOpen", "DiffviewClose", "DiffviewFileHistory" },
+  },
   {
     "iamcco/markdown-preview.nvim",
     cmd = { "MarkdownPreview", "MarkdownPreviewToggle", "MarkdownPreviewStop" },
@@ -52,21 +61,13 @@ require("lazy").setup({
   { "hrsh7th/cmp-buffer" },
   { "hrsh7th/cmp-path" },
   { "folke/tokyonight.nvim" },
+}, {
+  rocks = { enabled = false },
 })
 
--- require("lazy").setup({
---   spec = {
---     -- import your plugins
---     { import = "plugins" },
---   },
-  -- Configure any other settings here. See the documentation for more details.
-  -- colorscheme that will be used when installing plugins.
-  -- install = { colorscheme = { "tokyonight" } },
-  -- automatically check for plugin updates
---   checker = { enabled = true },
--- })
-
--- LSP
+-- ===========================================================================
+-- 4. Native LSP: capabilities, per-server settings, enabled servers
+-- ===========================================================================
 local capabilities = require("cmp_nvim_lsp").default_capabilities()
 capabilities.textDocument.semanticTokens = nil
 
@@ -84,8 +85,15 @@ vim.lsp.config("lua_ls", {
   },
 })
 
-vim.lsp.enable({ "clangd", "rust_analyzer", "ts_ls", "lua_ls" })
+vim.lsp.config("clangd", {
+  filetypes = { "c", "cpp", "objc", "objcpp", "cuda" },
+})
 
+vim.lsp.enable({ "clangd", "rust_analyzer", "ts_ls", "lua_ls", "pyright" })
+
+-- ===========================================================================
+-- 5. Diagnostics display
+-- ===========================================================================
 vim.diagnostic.config({
   virtual_text = true,
   signs = true,
@@ -94,6 +102,9 @@ vim.diagnostic.config({
   severity_sort = true,
 })
 
+-- ===========================================================================
+-- 6. Buffer-local LSP keymaps (only for buffers with an active server)
+-- ===========================================================================
 vim.api.nvim_create_autocmd("LspAttach", {
   callback = function(args)
     local function map(mode, lhs, rhs, desc)
@@ -119,8 +130,14 @@ vim.api.nvim_create_autocmd("LspAttach", {
   end,
 })
 
+-- ===========================================================================
+-- 7. Colorscheme
+-- ===========================================================================
 vim.cmd.colorscheme("tokyonight-night")
 
+-- ===========================================================================
+-- 8. Completion (nvim-cmp): insert-mode mappings and sources
+-- ===========================================================================
 local cmp = require("cmp")
 cmp.setup({
   mapping = cmp.mapping.preset.insert({
@@ -135,5 +152,8 @@ cmp.setup({
   },
 })
 
+-- ===========================================================================
+-- 9. Local modules (settings last so its highlight overrides win)
+-- ===========================================================================
 require("nkyira.keymaps")
 require("nkyira.settings")
