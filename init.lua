@@ -23,6 +23,8 @@ vim.opt.rtp:prepend(lazypath)
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 vim.opt.clipboard = "unnamedplus"
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1
 
 -- ===========================================================================
 -- 3. Plugins managed by lazy.nvim
@@ -41,6 +43,15 @@ require("lazy").setup({
     "sindrets/diffview.nvim",
     dependencies = { "nvim-lua/plenary.nvim" },
     cmd = { "DiffviewOpen", "DiffviewClose", "DiffviewFileHistory" },
+  },
+  {
+    "stevearc/oil.nvim",
+    lazy = false,
+    config = function()
+      require("oil").setup({
+        default_file_explorer = true,
+      })
+    end,
   },
   {
     "iamcco/markdown-preview.nvim",
@@ -105,28 +116,11 @@ vim.diagnostic.config({
 -- ===========================================================================
 -- 6. Buffer-local LSP keymaps (only for buffers with an active server)
 -- ===========================================================================
+local lsp_maps = require("nkyira.lsp")
+
 vim.api.nvim_create_autocmd("LspAttach", {
   callback = function(args)
-    local function map(mode, lhs, rhs, desc)
-      vim.keymap.set(mode, lhs, rhs, { buffer = args.buf, desc = desc })
-    end
-
-    map("n", "gd", vim.lsp.buf.definition, "Go to definition")
-    map("n", "gr", vim.lsp.buf.references, "References")
-    map("n", "gI", vim.lsp.buf.implementation, "Go to implementation")
-    map("n", "K", vim.lsp.buf.hover, "Hover")
-    map("n", "<leader>rn", vim.lsp.buf.rename, "Rename symbol")
-    map("n", "<leader>ca", vim.lsp.buf.code_action, "Code action")
-    map("n", "<leader>lf", function()
-      vim.lsp.buf.format({ async = true })
-    end, "Format buffer")
-    map("n", "<leader>d", vim.diagnostic.open_float, "Line diagnostics")
-    map("n", "[d", function()
-      vim.diagnostic.jump({ count = -1 })
-    end, "Previous diagnostic")
-    map("n", "]d", function()
-      vim.diagnostic.jump({ count = 1 })
-    end, "Next diagnostic")
+    lsp_maps.map_buffer(args.buf)
   end,
 })
 

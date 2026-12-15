@@ -26,6 +26,7 @@ External tools and plugin dependencies required by this Neovim config.
 | `nvim-treesitter/nvim-treesitter` | system tools above |
 | `iamcco/markdown-preview.nvim` | `node` |
 | `lewis6991/gitsigns.nvim` | `git` |
+| `stevearc/oil.nvim` | none (optional `nvim-web-devicons`, `trash-cli` for trash) |
 | `folke/tokyonight.nvim` | none |
 | `neovim/nvim-lspconfig` | LSP server binaries below |
 

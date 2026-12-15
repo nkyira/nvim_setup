@@ -25,6 +25,13 @@ local function lhs_display(lhs)
   return (lhs:gsub("<M%-", "<A-"))
 end
 
+local function expand_lhs(lhs)
+  if lhs:sub(1, 8) == "<leader>" then
+    lhs = leader_key() .. lhs:sub(9)
+  end
+  return vim.api.nvim_replace_termcodes(lhs, true, false, true)
+end
+
 local function rhs_display(m)
   if m.desc and m.desc ~= "" then
     return m.desc
@@ -78,6 +85,10 @@ local function collect()
         add(entries, seen, m, mode, "buffer")
       end
     end
+  end
+
+  for _, m in ipairs(require("nkyira.lsp").maps) do
+    add(entries, seen, { lhs = expand_lhs(m.lhs), desc = m.desc }, m.mode, "buffer")
   end
 
   for _, mode in ipairs({ "n", "x", "t" }) do

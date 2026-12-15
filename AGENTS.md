@@ -19,10 +19,12 @@ is the map for future agents working on it.
 `init.lua` does the following, in order:
 
 1. Bootstraps `lazy.nvim` into `stdpath("data")/lazy/lazy.nvim`.
-2. Sets `mapleader`, `maplocalleader`, and `clipboard=unnamedplus`.
+2. Sets `mapleader`, `maplocalleader`, `clipboard=unnamedplus`, and disables
+   netrw so Oil handles directories.
 3. Configures plugins with `require("lazy").setup({...})`.
 4. Configures native LSP (`vim.lsp.config`, `vim.lsp.enable`).
-5. Configures diagnostics and buffer-local LSP maps in `LspAttach`.
+5. Configures diagnostics and buffer-local LSP maps in `LspAttach` (via
+   `nkyira.lsp`).
 6. Applies `tokyonight-night`.
 7. Configures `nvim-cmp`.
 8. Loads `nkyira.keymaps`, then `nkyira.settings`.
@@ -42,6 +44,7 @@ the colorscheme.
 | `lua/nkyira/terminal.lua` | Floating terminal (`<leader>t`) and RPC file opener |
 | `lua/nkyira/cheatsheet.lua` | Floating keymap cheatsheet (`<leader>k`) |
 | `lua/nkyira/git.lua` | Git maps: gitsigns hunks/blame, diffview, Telescope pickers (`<leader>g*`) |
+| `lua/nkyira/lsp.lua` | Shared LSP keymap definitions and buffer-attach helper |
 | `bin/e` | Shell helper: open file in main window; also dispatches `sp`/`vs` |
 | `bin/sp` | Symlink to `bin/e`; horizontal split action |
 | `bin/vs` | Symlink to `bin/e`; vertical split action |
@@ -69,6 +72,7 @@ the colorscheme.
 | --- | --- | --- |
 | `<leader>cp` | n | copy absolute file path |
 | `<leader>cd` | n | cd to current file's directory |
+| `-` | n | open Oil file explorer |
 | `<leader>ff` | n | Telescope find files |
 | `<leader>fg` | n | Telescope live grep |
 | `<leader>fb` | n | Telescope buffers |
@@ -110,7 +114,7 @@ the colorscheme.
 | `<leader>gr` | n | reset hunk |
 | `<leader>gp` | n | preview hunk |
 | `<leader>gb` | n | toggle line blame |
-| `<leader>gd` | n | diff this buffer |
+| `<leader>gD` | n | diff this buffer |
 | `<leader>gv` | n | open diffview |
 | `<leader>gV` | n | close diffview |
 | `<leader>gh` | n | file history (diffview) |
@@ -119,6 +123,9 @@ the colorscheme.
 | `<leader>gc` | n | Telescope git commits |
 | `<leader>gB` | n | Telescope git branches |
 | `<leader>gt` | n | Telescope git status |
+
+`<Esc>` (buffer-local) closes diffview tabs (`DiffviewClose`), gitsigns
+diff-mode tabs (`tabclose`), and floating `diff` previews (`preview_hunk`).
 
 ### Important prefix note
 
@@ -207,7 +214,9 @@ Mapped as `<leader>k`.
   - leader-prefixed global mappings
   - `<A-j>` / `<A-k>`
   - `<Tab>`
-  - buffer-local mappings with a description (LSP maps)
+  - buffer-local mappings with a description
+  - all LSP keymaps from `lua/nkyira/lsp.lua`, always (even with no server
+    attached)
 - Groups by Normal, Visual, Terminal, and LSP / Buffer.
 - Uses each mapping's `desc` when present; otherwise cleans the RHS.
 - `<Esc>` closes it; `<leader>k` toggles it.
@@ -223,6 +232,7 @@ Configured in `init.lua`:
 - `nvim-telescope/telescope.nvim`
 - `lewis6991/gitsigns.nvim`
 - `sindrets/diffview.nvim` (depends on `nvim-lua/plenary.nvim`)
+- `stevearc/oil.nvim` (replaces netrw for directory buffers; mapped to `-`)
 - `iamcco/markdown-preview.nvim`
 - `hrsh7th/nvim-cmp` + `cmp-nvim-lsp`, `cmp-buffer`, `cmp-path`
 - `folke/tokyonight.nvim`
