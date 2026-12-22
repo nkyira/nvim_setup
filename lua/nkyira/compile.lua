@@ -8,6 +8,42 @@ local function project_root()
   return vim.fs.root(start, makefiles) or vim.fs.root(start, { ".git" }) or vim.fn.getcwd()
 end
 
+local function restart_clangd()
+  local clients = vim.lsp.get_clients({ name = "clangd" })
+  if #clients == 0 then
+    return
+  end
+
+  local bufs = {}
+  local seen = {}
+  for _, client in ipairs(clients) do
+    for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+      if
+        vim.api.nvim_buf_is_valid(bufnr)
+        and vim.lsp.buf_is_attached(bufnr, client.id)
+        and not seen[bufnr]
+      then
+        seen[bufnr] = true
+        bufs[#bufs + 1] = bufnr
+      end
+    end
+  end
+
+  for _, client in ipairs(clients) do
+    client:stop(true)
+  end
+
+  vim.wait(1000, function()
+    return #vim.lsp.get_clients({ name = "clangd" }) == 0
+  end, 25)
+
+  for _, bufnr in ipairs(bufs) do
+    if vim.api.nvim_buf_is_valid(bufnr) then
+      vim.api.nvim_exec_autocmds("FileType", { group = "nvim.lsp.enable", buffer = bufnr })
+    end
+  end
+end
+
 function M.generate_compile_db()
   local root = project_root()
   local cmd
@@ -24,9 +60,7 @@ function M.generate_compile_db()
   vim.system(cmd, { cwd = root, text = true }, vim.schedule_wrap(function(result)
     if result.code == 0 then
       vim.notify("compile_commands.json updated; restarting clangd", vim.log.levels.INFO)
-      if not pcall(vim.cmd, "LspRestart clangd") then
-        vim.notify("Restart clangd manually: :LspRestart clangd", vim.log.levels.WARN)
-      end
+      restart_clangd()
     else
       local msg = (result.stderr ~= "" and result.stderr) or result.stdout or ""
       vim.notify("compile_commands.json generation failed:\n" .. msg, vim.log.levels.ERROR)

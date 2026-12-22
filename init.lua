@@ -110,7 +110,7 @@ vim.lsp.config("lua_ls", {
 
 vim.lsp.config("clangd", {
   filetypes = { "c", "cpp", "objc", "objcpp", "cuda" },
-  cmd = { "clangd", "--background-index" },
+  cmd = { "clangd", "--background-index", "--query-driver=/usr/bin/*,/usr/local/bin/*" },
 })
 
 -- Enable only servers whose binary is available on PATH

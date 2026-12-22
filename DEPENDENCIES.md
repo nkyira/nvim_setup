@@ -87,15 +87,21 @@ If plain `pip` refuses, try `python3 -m pip install --user <pkg>`.
 ### C/C++ clangd (GitHub release)
 
 Download the latest `clangd-linux-*.zip` from
-https://github.com/clangd/clangd/releases, then extract it and copy
-`bin/clangd` into `~/.local/bin`:
+https://github.com/clangd/clangd/releases, then extract it and copy **both**
+`bin/` and `lib/clang/` into `~/.local` (clangd needs its bundled builtin
+headers such as `stddef.h` from `lib/clang/<version>/include/`):
 
 ```sh
-mkdir -p ~/.local/bin
-# after downloading, e.g. /tmp/clangd.zip:
 python3 -m zipfile -e /tmp/clangd.zip /tmp/clangd
-cp /tmp/clangd/clangd_*/bin/clangd ~/.local/bin/
+cp -r /tmp/clangd/clangd_*/. ~/.local/
+ls ~/.local/lib/clang/*/include/stddef.h   # must exist
 ```
+
+Copying only `bin/clangd` leaves `lib/clang` behind and causes
+`stddef.h`/`'stdlib.h' file not found` diagnostics. `--query-driver` in
+`init.lua` (`/usr/bin/*,/usr/local/bin/*`) additionally lets clangd query the
+project compiler for system include paths; extend that glob if your compiler
+lives elsewhere (e.g. a cross-compiler under `/opt`).
 
 ### C/C++ project context (`compile_commands.json`)
 
