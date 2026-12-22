@@ -11,6 +11,8 @@ External tools and plugin dependencies required by this Neovim config.
 | `tar` | nvim-treesitter (parser extraction) | |
 | `tree-sitter` | nvim-treesitter | CLI used to build parsers |
 | C compiler (`cc`/`gcc`/`clang`) | nvim-treesitter | to compile parsers |
+| `make` | C/C++ compile DB | project build; used by `bear`/`compiledb` |
+| `bear` or `compiledb` | clangd cross-file context | optional; generates `compile_commands.json` |
 | `node` + `npm` (or `yarn`) | markdown-preview.nvim | runs its preview server |
 | `ripgrep` (`rg`) | Telescope | `live_grep`, `grep_string` |
 | `fd` | Telescope | optional; `find_files` falls back to `find` |
@@ -95,6 +97,23 @@ python3 -m zipfile -e /tmp/clangd.zip /tmp/clangd
 cp /tmp/clangd/clangd_*/bin/clangd ~/.local/bin/
 ```
 
+### C/C++ project context (`compile_commands.json`)
+
+clangd uses `compile_commands.json` for include paths, defines, and cross-file
+indexing; without it clangd only sees the current file (e.g. reports missing
+prototypes/implicit declarations). In Neovim, `<leader>cb` runs
+`bear -- make` if `bear` exists, otherwise `compiledb make`, in the project
+root (nearest `Makefile`), then restarts clangd.
+
+On school, install `compiledb` via pip:
+
+```sh
+pip install --user compiledb
+# then open a C project in Neovim and press <leader>cb
+```
+
+Home: existing `bear -- make` works (or use `<leader>cb`).
+
 ### ripgrep (required for Telescope live grep)
 
 Download the latest `ripgrep-*-x86_64-unknown-linux-musl.tar.gz` from
@@ -114,7 +133,7 @@ https://github.com/BurntSushi/ripgrep/releases, extract `rg`, and put it in
 ### Verify
 
 ```sh
-command -v pyright-langserver clangd rg
+command -v pyright-langserver clangd rg compiledb
 nvim --version   # needs >= 0.11
 ```
 

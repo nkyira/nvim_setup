@@ -53,6 +53,9 @@ end, { noremap = true, silent = true, desc = "Change directory to file" })
 
 map("n", "-", "<cmd>Oil<cr>", { noremap = true, silent = true, desc = "Open file explorer (Oil)" })
 
+local compile = require("nkyira.compile")
+map("n", "<leader>cb", compile.generate_compile_db, { noremap = true, silent = true, desc = "Generate compile_commands.json" })
+
 local terminal = require("nkyira.terminal")
 map("n", "<leader>t", terminal.toggle, { noremap = true, silent = true, desc = "Toggle floating terminal" })
 

@@ -47,6 +47,7 @@ the colorscheme.
 | `lua/nkyira/cheatsheet.lua` | Floating keymap cheatsheet (`<leader>k`) |
 | `lua/nkyira/git.lua` | Git maps: gitsigns hunks/blame, diffview, Telescope pickers (`<leader>g*`) |
 | `lua/nkyira/lsp.lua` | Shared LSP keymap definitions and buffer-attach helper |
+| `lua/nkyira/compile.lua` | Generate `compile_commands.json` for clangd (`<leader>cb`) |
 | `bin/e` | Shell helper: open file in main window; also dispatches `sp`/`vs` |
 | `bin/sp` | Symlink to `bin/e`; horizontal split action |
 | `bin/vs` | Symlink to `bin/e`; vertical split action |
@@ -74,6 +75,7 @@ the colorscheme.
 | --- | --- | --- |
 | `<leader>cp` | n | copy absolute file path |
 | `<leader>cd` | n | cd to current file's directory |
+| `<leader>cb` | n | generate `compile_commands.json` (bear/compiledb) and restart clangd |
 | `-` | n | open Oil file explorer |
 | `<leader>ff` | n | Telescope find files |
 | `<leader>fg` | n | Telescope live grep |
