@@ -26,6 +26,14 @@ vim.opt.clipboard = "unnamedplus"
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 
+-- Prefer user-local tools (pip --user, npm user prefix, manual binaries)
+for _, dir in ipairs({ "~/.local/bin", "~/.cargo/bin" }) do
+  dir = vim.fn.expand(dir)
+  if vim.fn.isdirectory(dir) == 1 and not (vim.env.PATH or ""):find(dir, 1, true) then
+    vim.env.PATH = dir .. ":" .. (vim.env.PATH or "")
+  end
+end
+
 -- ===========================================================================
 -- 3. Plugins managed by lazy.nvim
 -- ===========================================================================
@@ -104,7 +112,36 @@ vim.lsp.config("clangd", {
   filetypes = { "c", "cpp", "objc", "objcpp", "cuda" },
 })
 
-vim.lsp.enable({ "clangd", "rust_analyzer", "ts_ls", "lua_ls", "pyright" })
+-- Enable only servers whose binary is available on PATH
+local function has_bin(bin)
+  return vim.fn.executable(bin) == 1
+end
+
+local servers = {}
+if has_bin("clangd") then
+  servers[#servers + 1] = "clangd"
+end
+if has_bin("rust-analyzer") then
+  servers[#servers + 1] = "rust_analyzer"
+end
+if has_bin("typescript-language-server") then
+  servers[#servers + 1] = "ts_ls"
+end
+if has_bin("lua-language-server") then
+  servers[#servers + 1] = "lua_ls"
+end
+
+if has_bin("pyright-langserver") then
+  servers[#servers + 1] = "pyright"
+elseif has_bin("basedpyright-langserver") then
+  servers[#servers + 1] = "basedpyright"
+elseif has_bin("ruff") then
+  servers[#servers + 1] = "ruff"
+elseif has_bin("pylsp") then
+  servers[#servers + 1] = "pylsp"
+end
+
+vim.lsp.enable(servers)
 
 -- ===========================================================================
 -- 5. Diagnostics display

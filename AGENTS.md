@@ -11,7 +11,7 @@ is the map for future agents working on it.
 - Local leader: `\`
 - Config modules live under `lua/nkyira/`
 - Shell helpers live under `bin/`
-- LSP servers enabled: `clangd`, `rust_analyzer`, `ts_ls`, `lua_ls`, `pyright`
+- LSP servers (enabled only if executable on PATH): `clangd`, `rust_analyzer`, `ts_ls`, `lua_ls`, `pyright` (Python fallbacks: `basedpyright`, `ruff`, `pylsp`)
 - Colorscheme: `tokyonight-night`
 
 ## Load order
@@ -19,10 +19,12 @@ is the map for future agents working on it.
 `init.lua` does the following, in order:
 
 1. Bootstraps `lazy.nvim` into `stdpath("data")/lazy/lazy.nvim`.
-2. Sets `mapleader`, `maplocalleader`, `clipboard=unnamedplus`, and disables
-   netrw so Oil handles directories.
+2. Sets `mapleader`, `maplocalleader`, `clipboard=unnamedplus`, disables netrw
+   so Oil handles directories, and prepends `~/.local/bin`/`~/.cargo/bin` to
+   `PATH`.
 3. Configures plugins with `require("lazy").setup({...})`.
-4. Configures native LSP (`vim.lsp.config`, `vim.lsp.enable`).
+4. Configures native LSP, enabling only servers whose binary exists on `PATH`
+   (`pyright` -> `basedpyright` -> `ruff` -> `pylsp` for Python).
 5. Configures diagnostics and buffer-local LSP maps in `LspAttach` (via
    `nkyira.lsp`).
 6. Applies `tokyonight-night`.

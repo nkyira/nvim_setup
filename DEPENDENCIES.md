@@ -32,15 +32,93 @@ External tools and plugin dependencies required by this Neovim config.
 
 ## LSP server binaries
 
-Enabled in `init.lua` (`vim.lsp.enable`), installed separately (no Mason):
+Enabled in `init.lua` only when the binary is found on `PATH` (installed
+separately, no Mason):
 
 | Server | Language | Install (example) |
 | --- | --- | --- |
-| `clangd` | C/C++ | system package manager |
+| `clangd` | C/C++ | system package manager or clangd release binary |
 | `rust-analyzer` | Rust | `rustup component add rust-analyzer` |
-| `typescript-language-server` (`ts_ls`) | TS/JS | `npm i -g typescript typescript-language-server` |
+| `typescript-language-server` (`ts_ls`) | TS/JS | npm user prefix (see below) |
 | `lua-language-server` (`lua_ls`) | Lua | system package manager / release binary |
-| `pyright` (`pyright-langserver`) | Python | `npm i -g pyright` |
+| `pyright` (`pyright-langserver`) | Python | npm user prefix; preferred |
+| `basedpyright` / `ruff` / `pylsp` | Python | fallbacks; pip `--user` |
+
+Python fallback order: `pyright` -> `basedpyright` -> `ruff` -> `pylsp`.
+
+## School / no-sudo setup
+
+The config prepends `~/.local/bin` and `~/.cargo/bin` to `PATH` and enables
+only the LSP servers whose executable exists. For tools run from a normal
+shell, also add this to your shell rc:
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+Requirements: Neovim >= 0.11, `git`, `curl`, `tar`, and a C compiler (already
+available on the school machines). Install only what you need; Python and
+C/C++ are covered below.
+
+### Python + TypeScript/JS via npm (no sudo)
+
+Point npm's global prefix at `~/.local` so binaries land in `~/.local/bin`:
+
+```sh
+npm config set prefix "$HOME/.local"
+npm install -g pyright typescript typescript-language-server
+```
+
+### Python via pip (no sudo)
+
+The school `pip` lives in a read-only pyenv (`/opt/pyenv/...`). Do not run
+`pip install --upgrade pip` (it tries to modify `/opt`); use `--user` so
+packages go under your home directory:
+
+```sh
+pip install --user ruff                 # Python LSP + formatter (fallback)
+# or: pip install --user python-lsp-server
+```
+
+If plain `pip` refuses, try `python3 -m pip install --user <pkg>`.
+
+### C/C++ clangd (GitHub release)
+
+Download the latest `clangd-linux-*.zip` from
+https://github.com/clangd/clangd/releases, then extract it and copy
+`bin/clangd` into `~/.local/bin`:
+
+```sh
+mkdir -p ~/.local/bin
+# after downloading, e.g. /tmp/clangd.zip:
+python3 -m zipfile -e /tmp/clangd.zip /tmp/clangd
+cp /tmp/clangd/clangd_*/bin/clangd ~/.local/bin/
+```
+
+### ripgrep (required for Telescope live grep)
+
+Download the latest `ripgrep-*-x86_64-unknown-linux-musl.tar.gz` from
+https://github.com/BurntSushi/ripgrep/releases, extract `rg`, and put it in
+`~/.local/bin`. `fd` is optional (`find_files` works without it).
+
+### Optional servers
+
+- Rust: run
+  `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y`
+  (installs into `~/.cargo/bin`), then `rustup component add rust-analyzer`.
+- Lua: download a `lua-language-server` release from GitHub, extract it, and
+  link its `bin/lua-language-server` into `~/.local/bin`.
+- nvim-treesitter parsers: optional; needs the `tree-sitter` CLI (download a
+  release binary into `~/.local/bin`) plus the C compiler.
+
+### Verify
+
+```sh
+command -v pyright-langserver clangd rg
+nvim --version   # needs >= 0.11
+```
+
+In Neovim, `:checkhealth vim.lsp` lists only the servers found on `PATH`.
 
 ## Notes
 

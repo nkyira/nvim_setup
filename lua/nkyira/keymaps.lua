@@ -1,6 +1,16 @@
 -- lua/yourname/keymaps.lua
 local map = vim.keymap.set
 
+local function rg_map(lhs, cmd, desc)
+  if vim.fn.executable("rg") == 1 then
+    map("n", lhs, "<cmd>" .. cmd .. "<cr>", { noremap = true, silent = true, desc = desc })
+  else
+    map("n", lhs, function()
+      vim.notify("ripgrep (rg) is not installed", vim.log.levels.WARN)
+    end, { noremap = true, silent = true, desc = desc })
+  end
+end
+
 map("n", "<leader>w", ":w<CR>", { noremap = true, silent = true, desc = "Save" })
 map("n", "<leader>q", ":q<CR>", { noremap = true, silent = true, desc = "Quit" })
 map("n", "<leader>Q", ":q!<CR>", { noremap = true, silent = true, desc = "Force quit" })
@@ -47,10 +57,10 @@ local terminal = require("nkyira.terminal")
 map("n", "<leader>t", terminal.toggle, { noremap = true, silent = true, desc = "Toggle floating terminal" })
 
 map("n", "<leader>ff", "<cmd>Telescope find_files<cr>", { noremap = true, silent = true, desc = "Find files" })
-map("n", "<leader>fg", "<cmd>Telescope live_grep<cr>", { noremap = true, silent = true, desc = "Live grep" })
+rg_map("<leader>fg", "Telescope live_grep", "Live grep")
 map("n", "<leader>fb", "<cmd>Telescope buffers<cr>", { noremap = true, silent = true, desc = "Buffers" })
 map("n", "<leader>fh", "<cmd>Telescope help_tags<cr>", { noremap = true, silent = true, desc = "Help tags" })
-map("n", "<leader>fw", "<cmd>Telescope grep_string<cr>", { noremap = true, silent = true, desc = "Grep word under cursor" })
+rg_map("<leader>fw", "Telescope grep_string", "Grep word under cursor")
 map("n", "<leader>fs", "<cmd>Telescope lsp_document_symbols<cr>", { noremap = true, silent = true, desc = "Document symbols" })
 map("n", "<leader>fk", "<cmd>Telescope keymaps<cr>", { noremap = true, silent = true, desc = "Keymaps (Telescope)" })
 
